@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ТендерГид — агрегатор закупок</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%231a5fb4'/><text x='32' y='42' font-size='34' text-anchor='middle' fill='white' font-family='Arial'>Т</text></svg>">
+<style>
+:root{--blue:#1a5fb4;--blue-d:#144f99;--bg:#f4f6fa;--card:#fff;--ink:#1d2634;--mut:#6a7686;--line:#e3e8ef;--acc:#e6a100;--ok:#2f9e44;--violet:#7a3fb5;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'PT Sans',Arial,sans-serif;background:var(--bg);color:var(--ink)}
+.topbar{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--line);padding:12px 20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;color:var(--blue-d)}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-size:19px}
+.favcount{margin-left:auto;background:#fdf3d7;color:#8a6100;border:1px solid #f0d98c;padding:5px 12px;border-radius:20px;font-size:14px;font-weight:700}
+.wrap{max-width:1180px;margin:0 auto;padding:20px}
+.searchwrap{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.searchwrap input[type=text]{flex:1;min-width:220px;padding:11px 14px;border:1px solid var(--line);border-radius:9px;font-size:15px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:18px}
+.filters select,.filters input[type=number]{padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:14px;background:#fff}
+.filters label.chk{display:flex;align-items:center;gap:6px;font-size:14px;align-self:center}
+.toolbar{display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.toolbar .lbl{font-size:14px;color:var(--mut)}
+.pgbtn{padding:6px 13px;border:1px solid var(--line);background:#fff;border-radius:8px;font-size:14px;cursor:pointer}
+.pgbtn.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.pgbtn:hover{border-color:var(--blue)}
+.cards{display:grid;grid-template-columns:1fr;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.card h3{font-size:16.5px;margin-bottom:6px;cursor:pointer;color:var(--blue-d)}
+.card h3:hover{text-decoration:underline}
+.meta{font-size:13.5px;color:var(--mut);margin-bottom:10px;line-height:1.55}
+.price{font-size:18px;font-weight:700;color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.badge{padding:4px 10px;border-radius:20px;font-size:12.5px;font-weight:700}
+.law44{background:#e3f0fb;color:#1a5fb4}.law223{background:#e7f6ea;color:#2f7a3f}.commercial{background:#f0e9fb;color:#7a3fb5}
+.small{background:#fbe9f4;color:#b02a7a}
+.btn{padding:8px 14px;border-radius:9px;border:1px solid var(--line);background:#fff;font-size:14px;cursor:pointer}
+.btn.pri{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btn.pri:hover{background:var(--blue-d)}
+.btn:hover{border-color:var(--blue)}
+.fav{font-size:20px;background:none;border:none;cursor:pointer;color:#c3c9d2}
+.fav.on{color:var(--acc)}
+.pager{display:flex;gap:6px;justify-content:center;margin:22px 0;flex-wrap:wrap}
+.pager button{padding:7px 12px;border:1px solid var(--line);background:#fff;border-radius:8px;cursor:pointer;font-size:14px}
+.pager button.cur{background:var(--blue);color:#fff;border-color:var(--blue)}
+.pager .info{align-self:center;color:var(--mut);font-size:13.5px;margin-left:10px}
+.empty{padding:40px;text-align:center;color:var(--mut)}
+section{margin:36px 0}
+section h2{font-size:22px;margin-bottom:14px;color:var(--ink)}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.tile h3{font-size:16px;margin-bottom:8px}
+.tile p{font-size:14px;color:var(--mut);line-height:1.5}
+.plat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.plat h3{font-size:15.5px;margin-bottom:6px}
+.plat a{color:var(--blue);font-size:13.5px;word-break:break-all}
+.plat p{font-size:13.5px;color:var(--mut);margin-top:6px;line-height:1.45}
+.subscribe{background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px;max-width:560px}
+.subscribe input{padding:10px 12px;border:1px solid var(--line);border-radius:9px;font-size:14px;width:70%}
+.subscribe button{padding:10px 18px}
+.msg{margin-top:10px;font-size:14px}
+.msg.ok{color:var(--ok)}.msg.err{color:#c23a3a}
+footer{margin-top:40px;padding:22px 20px;border-top:1px solid var(--line);color:var(--mut);font-size:13.5px;line-height:1.6}
+.ovl{position:fixed;inset:0;background:rgba(15,22,33,.55);z-index:100;display:none}
+.ovl.show{display:flex}
+.dframe{flex:1;margin:24px;border:none;border-radius:12px;background:#fff;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+@media(max-width:700px){.dframe{margin:0;border-radius:0}.wrap{padding:14px}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand"><div class="logo">Т</div>ТендерГид</div>
+  <div class="favcount">★ Избранное: <span id="favN">0</span></div>
+</div>
+<div class="wrap">
+  <div class="searchwrap">
+    <input type="text" id="q" placeholder="Поиск по названию, заказчику, региону, площадке или номеру тендера…">
+  </div>
+  <div class="filters">
+    <select id="fLaw"><option value="">Закон: любой</option><option value="44-ФЗ">44-ФЗ</option><option value="223-ФЗ">223-ФЗ</option><option value="Коммерческая">Коммерческая</option></select>
+    <select id="fMethod"><option value="">Способ: любой</option><option>Электронный аукцион</option><option>Запрос котировок</option><option>Запрос предложений</option><option>Коммерческий запрос</option></select>
+    <select id="fRegion"><option value="">Регион: любой</option></select>
+    <select id="fPlat"><option value="">Площадка: любая</option></select>
+    <input type="number" id="fMin" placeholder="Цена от, ₽" style="width:110px">
+    <input type="number" id="fMax" placeholder="до, ₽" style="width:110px">
+    <label class="chk"><input type="checkbox" id="fSmall"> Только малые закупки (до 600 000 ₽)</label>
+  </div>
+  <div class="toolbar">
+    <span class="lbl">Показывать по:</span>
+    <button class="pgbtn active" data-size="15">15</button>
+    <button class="pgbtn" data-size="25">25</button>
+    <button class="pgbtn" data-size="50">50</button>
+    <select id="sortBy" style="margin-left:auto;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:14px">
+      <option value="deadline">Сортировка: срок приёма заявок</option>
+      <option value="priceD">Цена: по убыванию</option>
+      <option value="priceA">Цена: по возрастанию</option>
+    </select>
+  </div>
+  <div class="cards" id="cards"></div>
+  <div class="pager" id="pager"></div>
+</div>
+
+<section class="wrap">
+  <h2>Возможности</h2>
+  <div class="grid3">
+    <div class="tile"><h3>Поиск и фильтры</h3><p>Мгновенный поиск по названию, заказчику, региону и площадке; фильтры по закону, способу закупки и цене.</p></div>
+    <div class="tile"><h3>Малые закупки</h3><p>Отдельный фильтр показывает закупки малого объёма до 600 000 ₽ — с пометкой на карточке.</p></div>
+    <div class="tile"><h3>Документация на сайте</h3><p>Извещение, проект контракта, техзадание и порядок заявок — читаются прямо на сайте или в отдельном окне.</p></div>
+    <div class="tile"><h3>Все площадки</h3><p>Реестр охватывает ЕИС и восемь федеральных ЭТП; переход на площадку ведёт сразу к поиску по номеру тендера.</p></div>
+    <div class="tile"><h3>Избранное</h3><p>Отмечайте закупки звёздочкой — список сохраняется между посещениями.</p></div>
+    <div class="tile"><h3>Как приложение</h3><p>На телефоне страница добавляется на главный экран и открывается во весь экран, без адресной строки.</p></div>
+  </div>
+</section>
+<section class="wrap">
+  <h2>Как это работает</h2>
+  <div class="grid3">
+    <div class="tile"><h3>1. Находите</h3><p>Ищите закупки по ключевым словам, региону и цене — или сразу вставляете номер тендера.</p></div>
+    <div class="tile"><h3>2. Изучаете</h3><p>Открываете карточку тендера и читаете документацию: извещение, техзадание, проект контракта.</p></div>
+    <div class="tile"><h3>3. Переходите</h3><p>По ссылке на карточке попадаете на поиск площадки с номером этого тендера.</p></div>
+    <div class="tile"><h3>4. Контролируете</h3><p>Держите интересные закупки в избранном и следите за сроками приёма заявок.</p></div>
+  </div>
+</section>
+<section class="wrap" id="platforms">
+  <h2>Тендерные площадки в поиске</h2>
+  <div class="grid3" id="platGrid"></div>
+</section>
+<section class="wrap" id="sub">
+  <h2>Подписка на уведомления</h2>
+  <div class="subscribe">
+    <p style="font-size:14px;color:var(--mut);margin-bottom:12px">Оставьте адрес — будем сообщать о новых закупках по вашим критериям. Форма демо: письмо никуда не отправляется.</p>
+    <input type="email" id="subEmail" placeholder="Ваша почта">
+    <button class="btn pri" id="subBtn">Подписаться</button>
+    <div class="msg" id="subMsg"></div>
+  </div>
+</section>
+<footer>
+  ТендерГид — прототип агрегатора закупок. Данные в реестре демо-примерные; при подключении живой выгрузки ЕИС на их место встанут актуальные тендеры.<br>
+  Контакты: <b>[почта]</b> · <b>[телефон]</b><br>
+  Совет: в браузере телефона выберите «Добавить на главный экран» — ТендерГид откроется как приложение, во весь экран.
+</footer>
+<div class="ovl" id="ovl"><iframe class="dframe" id="dframe" title="Документы тендера"></iframe></div>
+
+<script>
+// ---------- генератор страницы документации (общий для окна и модального просмотра) ----------
+function buildDoc(t){
+  const s=SPECS[t.cat]||SPECS["сервис"];
+  const sec=t.p>=1000000?"10 % цены контракта ("+fmt(Math.round(t.p*0.1))+")":"Не требуется";
+  const docKind=t.l==="Коммерческая"?"Проект договора":"Проект контракта";
+  const lawBase=t.l==="44-ФЗ"?"Федеральный закон от 05.04.2013 № 44-ФЗ «О контрактной системе…»":t.l==="223-ФЗ"?"Федеральный закон от 18.07.2011 № 223-ФЗ «О закупках товаров, работ, услуг…» и Положение о закупке заказчика":"Условия коммерческого запроса организатора";
+  const pay=t.p>=1000000
+    ?"Аванс — 30 % цены контракта; окончательный расчёт — в течение 10 рабочих дней после подписания акта приёмки."
+    :"Оплата полной цены в течение 15 рабочих дней после подписания документа о приёмке.";
+  const submit=t.l==="44-ФЗ"
+    ?"Заявка подаётся исключительно в электронной форме на ЭТП «"+t.pl+"». Необходима усиленная квалифицированная электронная подпись (ЭЦП) и аккредитация на площадке. Заявка состоит из двух частей: первая — согласие и описание объекта, вторая — ценовое предложение. Изменение заявки допускается не позднее срока её подачи."
+    :t.l==="223-ФЗ"
+    ?"Заявка подаётся в электронной форме на ЭТП «"+t.pl+"» в порядке, установленном Положением о закупке заказчика. Требуется аккредитация на площадке и ЭЦП. Заявка включает согласие, описание предложения и ценовое предложение."
+    :"Заявка направляется на почтовый адрес организатора, указанный в извещении, либо в электронном виде по адресу из извещения. Состав заявки — свободный: описание предложения, цена и реквизиты участника.";
+  const close=t.l==="Коммерческая"
+    ?"Счёт на оплату, УПД, акт выполненных работ, при необходимости — счёт-фактура."
+    :"Счёт-фактура, товарная накладная либо акт выполненных работ (УПД), договор и спецификация.";
+  const rows=t=>'<tr><td>'+t+'</td></tr>';
+  const itemsHtml=s.items.map((it,i)=>'<tr><td>'+(i+1)+'</td><td>'+it[0]+'</td><td>'+it[1]+'</td><td>'+it[2]+'</td></tr>').join("");
+  const docs=[
+    {id:"izv",name:"Извещение о закупке",html:
+     '<h2>Извещение о закупке</h2><table class="kv">'+
+     rows('<b>Номер закупки:</b> '+t.n)+
+     rows('<b>Наименование:</b> '+t.t)+
+     rows('<b>Заказчик:</b> '+t.c)+
+     rows('<b>Регион:</b> '+t.r)+
+     rows('<b>Правовое основание:</b> '+lawBase)+
+     rows('<b>Способ закупки:</b> '+t.m)+
+     rows('<b>Площадка:</b> <a href="'+platLink(t)+'" target="_blank" rel="noopener">'+t.pl+' — тендер на площадке ↗</a>')+
+     rows('<b>Цена закупки:</b> '+fmt(t.p))+
+     rows('<b>Срок приёма заявок:</b> '+t.d)+
+     rows('<b>Обеспечение заявки:</b> '+sec)+
+     '</table><p class="note">Документ сформирован автоматически из демо-данных прототипа ТендерГид. При переходе к реальной закупке сверяйте реквизиты с извещением на площадке.</p>'},
+    {id:"kon",name:docKind,html:
+     '<h2>'+docKind+'</h2>'+
+     '<p><b>Предмет.</b> Поставщик обязуется поставить (выполнить), а заказчик принять и оплатить: '+t.t+' — в соответствии с Приложением № 1 (Техническое задание).</p>'+
+     '<p><b>Цена и этапность оплаты.</b> Цена — <b>'+fmt(t.p)+'</b>, НДС не облагается (либо включён). '+pay+'</p>'+
+     '<p><b>Обеспечение исполнения.</b> '+sec+'. Возврат — после подписания итоговых документов.</p>'+
+     '<p><b>Ответственность.</b> За просрочку исполнения обязательств начисляются пени в размере 1/300 ключевой ставки ЦБ РФ от неуплаченной суммы за каждый день просрочки. Стороны разрешают споры в претензионном порядке (срок ответа на претензию — 10 рабочих дней), при недостижении согласия — в Арбитражном суде по месту нахождения заказчика.</p>'+
+     '<p><b>Срок действия.</b> С даты подписания до полного исполнения обязательств и подписания итоговых документов.</p>'},
+    {id:"tz",name:"Приложение № 1 — Техническое задание",html:
+     '<h2>Приложение № 1 к '+docKind.toLowerCase()+'<br>Техническое задание</h2>'+
+     '<p><b>Предмет закупки:</b> '+t.t+'<br><b>Заказчик:</b> '+t.c+'</p>'+
+     '<h3>Состав поставки / объём работ</h3><table class="spec"><tr><th>№</th><th>Наименование</th><th>Ед.</th><th>Кол-во</th></tr>'+itemsHtml+'</table>'+
+     '<h3>Требования к качеству</h3><p>'+s.req+'</p>'+
+     '<h3>Порядок приёмки</h3><p>Приёмка — по каждому этапу поставки/работ с подписанием акта. Скрытые недостатки устраняются исполнителем безвозмездно в течение 10 рабочих дней. Гарантийные обязательства начинаются с даты подписания акта приёмки.</p>'},
+    {id:"pory",name:"Приложение № 2 — Порядок заявок и расчётов",html:
+     '<h2>Приложение № 2<br>Порядок подачи заявок и расчётов</h2>'+
+     '<h3>Подача заявки</h3><p>'+submit+'</p>'+
+     '<h3>Порядок расчётов</h3><p>'+pay+'</p>'+
+     '<h3>Закрывающие документы</h3><p>'+close+'</p>'+
+     '<h3>Контакты организатора</h3><p>'+t.c+' · контакт по закупке: <b>[контактное лицо]</b> · <b>[почта]</b></p>'}
+  ];
+  const tabs=docs.map((d,i)=>'<button class="dt'+(i===0?" cur":"")+'" data-d="'+i+'">'+d.name+'</button>').join("");
+  const bodyHtml=docs.map((d,i)=>'<div class="doc" data-d="'+i+'" style="display:'+(i===0?"block":"none")+'">'+d.html+'</div>').join("");
+  const JS='<'+'script>'+
+  'const D=window.__DOC__;'+
+  'const tabs=document.querySelectorAll(".dt"),docs=document.querySelectorAll(".doc");'+
+  'tabs.forEach(b=>b.addEventListener("click",()=>{tabs.forEach(x=>x.classList.remove("cur"));b.classList.add("cur");'+
+  'const i=b.dataset.d;docs.forEach(d=>d.style.display=d.dataset.d===i?"block":"none");clearMarks();applySearch();}));'+
+  'function clearMarks(){document.querySelectorAll("mark.hl").forEach(m=>{const p=m.parentNode;p.replaceChild(document.createTextNode(m.textContent),m);p.normalize();});'+
+  'document.getElementById("cnt").textContent="";idx=-1;marks=[];}'+
+  'let marks=[],idx=-1;'+
+  'function applySearch(){clearMarks();const q=document.getElementById("dq").value.trim();if(q.length<2)return;'+
+  'const box=[...tabs].findIndex(x=>x.classList.contains("cur"));const root=docs[box];const re=new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"gi");'+
+  'const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentNode.closest("mark")||!n.nodeValue.trim()?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});'+
+  'const ns=[];while(w.nextNode())ns.push(w.currentNode);'+
+  'ns.forEach(n=>{const v=n.nodeValue;if(!re.test(v))return;re.lastIndex=0;'+
+  'const frag=document.createDocumentFragment();let last=0,mm;'+
+  'while((mm=re.exec(v))){if(mm.index>last)frag.appendChild(document.createTextNode(v.slice(last,mm.index)));'+
+  'const m=document.createElement("mark");m.className="hl";m.textContent=mm[0];frag.appendChild(m);last=mm.index+mm[0].length;}'+
+  'if(last<v.length)frag.appendChild(document.createTextNode(v.slice(last)));n.parentNode.replaceChild(frag,n);});'+
+  'marks=[...document.querySelectorAll("mark.hl")];document.getElementById("cnt").textContent=marks.length?"Найдено: "+marks.length:"Ничего не найдено";if(marks.length){idx=0;jump(0);}}'+
+  'function jump(step){if(!marks.length)return;idx=(idx+step+marks.length)%marks.length;'+
+  'marks.forEach(m=>m.classList.remove("cur"));const m=marks[idx];m.classList.add("cur");m.scrollIntoView({block:"center",behavior:"smooth"});'+
+  'document.getElementById("cnt").textContent="Найдено: "+marks.length+" · "+(idx+1)+"/"+marks.length;}'+
+  'document.getElementById("dq").addEventListener("input",applySearch);'+
+  'document.getElementById("prev").addEventListener("click",()=>jump(-1));'+
+  'document.getElementById("next").addEventListener("click",()=>jump(1));'+
+  'document.getElementById("clearq").addEventListener("click",()=>{document.getElementById("dq").value="";applySearch();});'+
+  'function closeWin(){try{window.opener&&window.opener.postMessage("tg-close","*")}catch(e){}try{window.parent&&window.parent.postMessage("tg-close","*")}catch(e){}window.close();}'+
+  'document.getElementById("btnClose").addEventListener("click",closeWin);'+
+  'document.getElementById("btnBack").addEventListener("click",closeWin);'+
+  'document.getElementById("btnPrint").addEventListener("click",()=>window.print());'+
+  'document.addEventListener("keydown",e=>{if(e.key==="Escape")closeWin();});'+
+  '<\/script>';
+  return '<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'+
+  '<title>Документы: '+t.n+'</title><style>'+
+  'body{font-family:"PT Sans",Arial,sans-serif;color:#1d2634;margin:0;background:#f4f6fa}'+
+  '.dh{position:sticky;top:0;background:#1a5fb4;color:#fff;padding:14px 20px;z-index:5}'+
+  '.dh h1{font-size:17px;margin:0 0 4px;font-weight:700}'+
+  '.dh .sub{font-size:13px;opacity:.85}'+
+  '.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 20px;background:#fff;border-bottom:1px solid #e3e8ef}'+
+  '.bar button{padding:7px 13px;border-radius:8px;border:1px solid #d8dee7;background:#fff;font-size:13.5px;cursor:pointer}'+
+  '.bar button:hover{border-color:#1a5fb4}'+
+  '.dt.cur{background:#1a5fb4!important;color:#fff!important;border-color:#1a5fb4!important}'+
+  '.sq{flex:1;min-width:180px;display:flex;gap:6px;align-items:center}'+
+  '.sq input{flex:1;padding:7px 10px;border:1px solid #d8dee7;border-radius:8px;font-size:13.5px}'+
+  '.sq .cnt{font-size:13px;color:#6a7686;white-space:nowrap}'+
+  'main{max-width:860px;margin:0 auto;padding:22px 20px 60px}'+
+  '.doc h2{font-size:20px;margin:0 0 14px;color:#144f99}'+
+  '.doc h3{font-size:16px;margin:18px 0 8px}'+
+  '.doc p{font-size:14.5px;line-height:1.6;margin:8px 0}'+
+  '.kv{width:100%;border-collapse:collapse;margin:10px 0}'+
+  '.kv td{border:1px solid #e3e8ef;padding:8px 10px;font-size:14px;vertical-align:top}'+
+  '.kv td:first-child{width:32%}'+
+  '.spec{width:100%;border-collapse:collapse;margin:10px 0}'+
+  '.spec th,.spec td{border:1px solid #e3e8ef;padding:7px 9px;font-size:13.5px;text-align:left}'+
+  '.spec th{background:#eef3fa}'+
+  'mark.hl{background:#ffe58f;padding:0 1px}'+
+  'mark.hl.cur{background:#f5a623;color:#fff}'+
+  '.note{background:#fdf3d7;border:1px solid #f0d98c;padding:10px 12px;border-radius:8px;font-size:13.5px;color:#8a6100}'+
+  'a{color:#1a5fb4}'+
+  '@media print{.dh,.bar{display:none!important}body{background:#fff}main{max-width:none;padding:0}}'+
+  '</style></head><body>'+
+  '<div class="dh"><h1>'+t.n+' — '+t.t+'</h1><div class="sub">'+t.c+' · '+t.l+' · '+t.pl+' · '+fmt(t.p)+'</div></div>'+
+  '<div class="bar">'+tabs+
+  '<span class="sq"><input id="dq" placeholder="Поиск по документу…"><button id="prev" title="Назад">&#8593;</button><button id="next" title="Вперёд">&#8595;</button><button id="clearq" title="Очистить">&#10005;</button><span class="cnt" id="cnt"></span></span>'+
+  '<button id="btnPrint">Печать</button><button id="btnBack">&#8592; Вернуться к реестру</button><button id="btnClose">&#10005; Закрыть окно</button></div>'+
+  '<main>'+bodyHtml+'</main>'+JS+'</body></html>';
+}
+</script>
+
+<script>
+const TENDERS=[
+{n:"0326300000125000001",t:"Поставка многофункциональных устройств для школ Изобильненского городского округа",c:"Администрация Изобильненского городского округа",r:"Ставропольский край",l:"44-ФЗ",m:"Электронный аукцион",p:1240000,d:"до 20.01.2027",pl:"Росэлторг",cat:"мфу"},
+{n:"0326300000125000002",t:"Приобретение комплектующих и запчастей для МФУ",c:"МУП «Городская типография»",r:"Ставропольский край",l:"223-ФЗ",m:"Запрос предложений",p:480000,d:"до 18.01.2027",pl:"Сбербанк-АСТ",cat:"мфу"},
+{n:"0326200000125000003",t:"Поставка серверного оборудования и источников бесперебойного питания",c:"ГБУЗ «Городская больница № 3»",r:"Ростовская область",l:"44-ФЗ",m:"Электронный аукцион",p:2850000,d:"до 22.01.2027",pl:"РТС-тендер",cat:"серверная"},
+{n:"0326300000125000004",t:"Система видеонаблюдения для детского сада № 12",c:"МБДОУ «Детский сад № 12»",r:"Ставропольский край",l:"44-ФЗ",m:"Электронный аукцион",p:560000,d:"до 17.01.2027",pl:"НЭП «Фабрикант»",cat:"видеонаблюдение"},
+{n:"0326300000125000005",t:"Текущий ремонт пола и замена окон в корпусе Б",c:"Администрация села Урожайное",r:"Ставропольский край",l:"44-ФЗ",m:"Запрос котировок",p:385000,d:"до 15.01.2027",pl:"ЕИС",cat:"ремонт"},
+{n:"0326300000125000006",t:"Поставка канцелярских товаров для администрации села Урожайное",c:"Администрация села Урожайное",r:"Ставропольский край",l:"44-ФЗ",m:"Запрос котировок",p:92000,d:"до 14.01.2027",pl:"ТЭК-Торг",cat:"канцтовары"},
+{n:"202500000000000007",t:"Техническое обслуживание МФУ и копировальной техники",c:"ООО «Документ-Сервис»",r:"Краснодарский край",l:"Коммерческая",m:"Коммерческий запрос",p:210000,d:"до 21.01.2027",pl:"B2B-Center",cat:"сервис"},
+{n:"202500000000000008",t:"Комплексное обслуживание вычислительной техники поликлиники",c:"ГБУЗ «Поликлиника № 5»",r:"Республика Татарстан",l:"223-ФЗ",m:"Электронный аукцион",p:940000,d:"до 19.01.2027",pl:"ЭТП ГПБ",cat:"сервис"},
+{n:"0353100000125000009",t:"Поставка компьютеров и мониторов для компьютерного класса",c:"МБОУ «Школа № 7»",r:"Мурманская область",l:"44-ФЗ",m:"Электронный аукцион",p:1750000,d:"до 23.01.2027",pl:"ЗаказРФ",cat:"серверная"},
+{n:"0326200000125000010",t:"Установка окон ПВХ в здании центра занятости населения",c:"ГКУ «Центр занятости населения»",r:"Ростовская область",l:"44-ФЗ",m:"Запрос котировок",p:340000,d:"до 16.01.2027",pl:"МЭТС",cat:"ремонт"},
+{n:"202500000000000011",t:"Поставка офисной мебели для отдела кадров",c:"АО «Агрокомплекс»",r:"Краснодарский край",l:"Коммерческая",m:"Запрос предложений",p:620000,d:"до 24.01.2027",pl:"B2B-Center",cat:"мебель"},
+{n:"202500000000000012",t:"Модернизация локальной сети в корпусе А",c:"ПАО «Ремтехснаб»",r:"Республика Татарстан",l:"Коммерческая",m:"Коммерческий запрос",p:1480000,d:"до 26.01.2027",pl:"Сбербанк-АСТ",cat:"серверная"},
+{n:"202500000000000013",t:"Установка камер наблюдения на контейнерной площадке",c:"Управляющая компания «Чистый двор»",r:"Ставропольский край",l:"Коммерческая",m:"Коммерческий запрос",p:145000,d:"до 13.01.2027",pl:"НЭП «Фабрикант»",cat:"видеонаблюдение"},
+{n:"0326300000125000014",t:"Поставка расходных материалов для МФУ",c:"МУП «Водоканал г. Невинномысска»",r:"Ставропольский край",l:"223-ФЗ",m:"Запрос предложений",p:175000,d:"до 15.01.2027",pl:"Росэлторг",cat:"мфу"},
+{n:"0326200000125000015",t:"Ремонт кровли и фасада здания школы № 21",c:"МБОУ «СОШ № 21»",r:"Ростовская область",l:"44-ФЗ",m:"Электронный аукцион",p:3200000,d:"до 27.01.2027",pl:"ТЭК-Торг",cat:"ремонт"}
+];
+const PLATFORMS=[
+["ЕИС — единая информационная система","zakupki.gov.ru","https://zakupki.gov.ru/epz/order/extendedsearch/results.html?searchString=","Официальный реестр всех закупок по 44-ФЗ и 223-ФЗ. Первичная публикация извещений происходит именно здесь.","Вся информация о закупках"],
+["Росэлторг","roseltorg.ru","https://roseltorg.ru/search?query=","Крупнейшая федеральная ЭТП, работает по 44-ФЗ, 223-ФЗ и коммерческим закупкам.","44-ФЗ, 223-ФЗ, коммерческие"],
+["Сбербанк-АСТ","sberbank-ast.ru","https://www.sberbank-ast.ru/search?query=","Федеральная площадка с широкой инфраструктурой: 44-ФЗ, 223-ФЗ и банкротные торги.","44-ФЗ, 223-ФЗ, банкротство"],
+["РТС-тендер","rtstender.ru","https://www.rtstender.ru/search?query=","Федеральная ЭТП для госзакупок и закупок компаний с госучастием.","44-ФЗ, 223-ФЗ"],
+["НЭП «Фабрикант»","etp-ets.ru","https://www.etp-ets.ru/search?query=","С февраля 2025 года секция 44-ФЗ площадки НЭП работает под брендом «Фабрикант»; также 223-ФЗ и коммерция.","44-ФЗ, 223-ФЗ, коммерческие"],
+["ТЭК-Торг","tektorg.ru","https://tektorg.ru/search?query=","ЭТП для закупок, в том числе крупных компаний топливно-энергетического комплекса.","44-ФЗ, 223-ФЗ, коммерческие"],
+["ЭТП ГПБ","etpgpb.ru","https://etpgpb.ru/search?query=","Площадка группы Газпромбанк: госзакупки и закупки крупных заказчиков.","44-ФЗ, 223-ФЗ"],
+["ЗаказРФ","zakazrf.ru","https://zakazrf.ru/search?query=","Федеральная ЭТП с упором на закупки соцсферы и образования.","44-ФЗ, 223-ФЗ"],
+["МЭТС","metstorg.ru","https://metstorg.ru/search?query=","Федеральная ЭТП для закупок малого объёма и квазигосударственных заказчиков.","44-ФЗ, 223-ФЗ"],
+["B2B-Center","b2b-center.ru","https://www.b2b-center.ru/market/?search=","Крупнейшая ЭТП для корпоративных и коммерческих закупок по 223-ФЗ и в свободном формате.","223-ФЗ, коммерческие"]
+];
+const SPECS={
+"мфу":{items:[["МФУ цветной лазерный А3, копир/принтер/скан/факс","шт",6],["Стойка напольная для МФУ","шт",6],["Гарантийное обслуживание 24 месяца","усл",1]],req:"Устройства должны быть новыми (не бывшими в употреблении), сертифицированы для РФ, с гарантией не менее 24 месяцев. Доставка, установка и первичная настройка на рабочем месте включены в цену контракта."},
+"серверная":{items:[["Сервер стоечный 2U, 2×CPU, 128 ГБ ОЗУ, RAID","шт",2],["ИБП онлайн-типа 3 кВА","шт",2],["Коммутатор 48 портов Gigabit","шт",3],["Монтаж и пусконаладка","компл",1]],req:"Оборудование новое, в заводской упаковке, с гарантией 36 месяцев. Пусконаладочные работы выполняются силами поставщика с передачей документации."},
+"видеонаблюдение":{items:[["IP-камера купольная, 4 Мп, ИК-подсветка","шт",8],["Видеорегистратор 16 каналов","шт",1],["Жёсткий диск 8 ТБ","шт",2],["Кабель, монтаж и настройка архива 30 суток","компл",1]],req:"Архив записей хранится не менее 30 суток. Система должна обеспечивать круглосуточную запись и удалённый просмотр. Монтаж выполняется без повреждения отделки."},
+"ремонт":{items:[["Демонтажные работы","м2",120],["Укладка линолеума","м2",120],["Окно ПВХ двухкамерное","шт",6],["Уборка и вывоз мусора","компл",1]],req:"Работы выполняются в согласованном графике без прекращения работы учреждения. Гарантия на работы — 12 месяцев."},
+"сервис":{items:[["Регламентное ТО техники по графику","мес",12],["Выезд инженера, время реакции не более 8 часов","выезд",20],["Замена расходных материалов","компл",12]],req:"Обслуживание по согласованному графику с ведением журнала работ. Время реакции на заявку — не более 8 рабочих часов. Отчётность ежемесячно."},
+"канцтовары":{items:[["Бумага офисная А4 80 г/м2","уп",200],["Блокнот А5, 48 листов","шт",150],["Ручка шариковая синяя","шт",300],["Скоросшиватель","шт",120]],req:"Товары поставляются партиями по заявке заказчика в течение 3 рабочих дней с момента заявки. Срок годности и целостность упаковки обязательны."},
+"мебель":{items:[["Стол рабочий 1400×700","шт",10],["Кресло оператора с поддержкой поясницы","шт",10],["Шкаф для документов","шт",4]],req:"Мебель соответствует требованиям эргономики, сборка на месте силами поставщика. Гарантия на каркас — 36 месяцев."}
+};
+</script>
+
+<script>
+// ---------- утилиты ----------
+const fmt=p=>p.toLocaleString("ru-RU")+" \u20BD";
+const byNum=n=>TENDERS.find(t=>t.n===n);
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const plat=pl=>PLATFORMS.find(x=>x[0]===pl||x[0].startsWith(pl+" "))||{0:pl,1:"",2:"#"};
+const platLink=t=>{const p=plat(t.pl);return (p[2]==="#"?p[2]:p[2]+encodeURIComponent(t.n));};
+const SMALL=600000;
+let fav=JSON.parse(localStorage.getItem("tg_fav")||"[]");
+const saveFav=()=>{localStorage.setItem("tg_fav",JSON.stringify(fav));document.getElementById("favN").textContent=fav.length;};
+// ---------- состояние ----------
+let pageSize=15,page=1;
+const state={q:"",law:"",method:"",region:"",plat:"",min:null,max:null,small:false,sort:"deadline"};
+function filtered(){
+  let a=TENDERS.slice();
+  const q=state.q.toLowerCase();
+  if(q)a=a.filter(t=>(t.t+" "+t.c+" "+t.r+" "+t.pl+" "+t.n).toLowerCase().includes(q));
+  if(state.law)a=a.filter(t=>t.l===state.law);
+  if(state.method)a=a.filter(t=>t.m===state.method);
+  if(state.region)a=a.filter(t=>t.r===state.region);
+  if(state.plat)a=a.filter(t=>t.pl===state.plat);
+  if(state.min!=null)a=a.filter(t=>t.p>=state.min);
+  if(state.max!=null)a=a.filter(t=>t.p<=state.max);
+  if(state.small)a=a.filter(t=>t.p<=SMALL);
+  if(state.sort==="priceD")a.sort((x,y)=>y.p-x.p);
+  if(state.sort==="priceA")a.sort((x,y)=>x.p-y.p);
+  return a;
+}
+function isSmall(t){return t.p<=SMALL}
+// ---------- карточки ----------
+function cardHtml(t,i){
+  const on=fav.includes(t.n);
+  return '<div class="card">'+
+   '<h3 onclick="openDoc(\''+t.n+'\')">'+esc(t.t)+'</h3>'+
+   '<div class="meta">№ <b>'+t.n+'</b> · '+esc(t.c)+'<br>'+esc(t.r)+' · '+esc(t.l)+' · '+esc(t.m)+'<br>Площадка: '+esc(t.pl)+' · Приём заявок '+esc(t.d)+'</div>'+
+   '<div class="price">'+fmt(t.p)+'</div>'+
+   '<div class="row">'+
+     '<span class="badge '+(t.l==="44-ФЗ"?"law44":t.l==="223-ФЗ"?"law223":"commercial")+'">'+t.l+'</span>'+
+     (isSmall(t)?'<span class="badge small">Малая закупка</span>':"")+
+     '<button class="btn" onclick="openDoc(\''+t.n+'\')">Документы и условия</button>'+
+     '<button class="btn" onclick="openDocWin(\''+t.n+'\')">Документы в отдельном окне ⧉</button>'+
+     '<a class="btn pri" style="text-decoration:none" href="'+platLink(t)+'" target="_blank" rel="noopener">Перейти на площадку ↗</a>'+
+     '<button class="fav'+(on?" on":"")+'" title="В избранное" onclick="toggleFav(\''+t.n+'\')">★</button>'+
+   '</div></div>';
+}
+function render(){
+  const a=filtered();
+  const total=a.length,pages=Math.max(1,Math.ceil(total/pageSize));
+  if(page>pages)page=1;
+  const from=(page-1)*pageSize, slice=a.slice(from,from+pageSize);
+  document.getElementById("cards").innerHTML=slice.length?slice.map(cardHtml).join(""):'<div class="empty">Ничего не найдено — измените условия поиска.</div>';
+  let pg='<button onclick="goPage('+(page-1)+')" '+(page===1?"disabled":"")+'>&#8249; Назад</button>';
+  for(let i=1;i<=pages;i++)pg+='<button class="'+(i===page?"cur":"")+'" onclick="goPage('+i+')">'+i+'</button>';
+  pg+='<button onclick="goPage('+(page+1)+')" '+(page===pages?"disabled":"")+'>Далее &#8250;</button>';
+  pg+='<span class="info">Показано '+(total?from+1:0)+"–"+Math.min(from+pageSize,total)+" из "+total+"</span>";
+  document.getElementById("pager").innerHTML=pg;
+}
+function goPage(n){page=n;render();window.scrollTo({top:0,behavior:"smooth"});}
+function toggleFav(n){const i=fav.indexOf(n);if(i<0)fav.push(n);else fav.splice(i,1);saveFav();render();}
+// ---------- события фильтров ----------
+const qEl=document.getElementById("q");
+qEl.addEventListener("input",()=>{state.q=qEl.value;page=1;render();});
+const bind=(id,key)=>{const e=document.getElementById(id);e.addEventListener("change",()=>{state[key]=e.value;page=1;render();});};
+bind("fLaw","law");bind("fMethod","method");bind("fRegion","region");bind("fPlat","plat");
+["fMin","fMax"].forEach((id,i)=>{const e=document.getElementById(id);e.addEventListener("input",()=>{state[i===0?"min":"max"]=e.value===""?null:+e.value;page=1;render();});});
+document.getElementById("fSmall").addEventListener("change",e=>{state.small=e.target.checked;page=1;render();});
+document.getElementById("sortBy").addEventListener("change",e=>{state.sort=e.target.value;render();});
+document.querySelectorAll(".pgbtn").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll(".pgbtn").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active");pageSize=+b.dataset.size;page=1;render();
+}));
+// селекты регион/площадка
+(function(){
+  const rs=[...new Set(TENDERS.map(t=>t.r))];
+  const CONSTANT=["Ставропольский край","Ростовская область","Краснодарский край","Республика Татарстан","Мурманская область","Ханты-Мансийский автономный округ — Югра","Москва"];
+  const regions=[...new Set(CONSTANT.concat(rs))];
+  const fr=document.getElementById("fRegion");
+  regions.forEach(r=>{const o=document.createElement("option");o.textContent=r;fr.appendChild(o);});
+  const fp=document.getElementById("fPlat");
+  PLATFORMS.forEach(p=>{const o=document.createElement("option");o.textContent=p[0];fp.appendChild(o);});
+})();
+// ---------- площадки ----------
+document.getElementById("platGrid").innerHTML=PLATFORMS.map(p=>
+ '<div class="plat"><h3>'+p[0]+'</h3><a href="'+p[2]+'" target="_blank" rel="noopener">'+p[1]+'</a><p>'+p[3]+'</p><p><b>Закупки:</b> '+p[4]+'</p></div>').join("");
+// ---------- избранное ----------
+saveFav();
+// ---------- модальное окно документов ----------
+const ovl=document.getElementById("ovl"),dframe=document.getElementById("dframe");
+function openDoc(n){dframe.srcdoc=buildDoc(byNum(n));ovl.classList.add("show");document.body.style.overflow="hidden";}
+function closeDoc(){ovl.classList.remove("show");dframe.srcdoc="";document.body.style.overflow="";}
+ovl.addEventListener("click",e=>{if(e.target===ovl)closeDoc();});
+window.addEventListener("message",e=>{if(e.data==="tg-close")closeDoc();});
+function openDocWin(n){const w=window.open("","tg_docs","width=1100,height=800");if(!w){alert("Разрешите всплывающие окна для этого сайта.");return;}w.document.write(buildDoc(byNum(n)));w.document.close();}
+// ---------- подписка ----------
+document.getElementById("subBtn").addEventListener("click",()=>{
+  const v=document.getElementById("subEmail").value.trim(),m=document.getElementById("subMsg");
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){m.className="msg err";m.textContent="Введите корректный адрес почты.";return;}
+  m.className="msg ok";m.textContent="Готово! Подписка на демо-критерии сохранена локально.";document.getElementById("subEmail").value="";
+});
+// ---------- манифест PWA ----------
+(function(){
+  const man={name:"ТендерГид",short_name:"ТендерГид",display:"standalone",background_color:"#f4f6fa",theme_color:"#1a5fb4",start_url:".",icons:[{src:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231a5fb4'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='white' font-family='Arial'%3E%D0%A2%3C/text%3E%3C/svg%3E",sizes:"any"}]};
+  const l=document.createElement("link");l.rel="manifest";
+  l.href=URL.createObjectURL(new Blob([JSON.stringify(man)],{type:"application/json"}));
+  document.head.appendChild(l);
+  const mt=document.createElement("meta");mt.name="theme-color";mt.content="#1a5fb4";document.head.appendChild(mt);
+})();
+</script>
+
+</body>
+</html>
